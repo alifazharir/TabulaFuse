@@ -43,7 +43,9 @@ For example, `Provider-Name` can populate `Provider Name`. If a sheet contains b
 
 ### Case-sensitive unit symbols
 
-In version 0.2.0, letter case can change in the column label while a recognized unit keeps its capitalization. A template may contain both `Power (mW)` and `Power (MW)`. Each receives its own values.
+In version 0.2.2, letter case can change in the column label while a recognized unit keeps its capitalization. A template may contain both `Power (mW)` and `Power (MW)`. Each receives its own values.
+
+A recognized unit at the end of a header can follow a space or appear in parentheses or square brackets. `Daya mW`, `Daya(mW)` and `Daya[ mW ]` match the same template column without an alias, whichever spelling the template uses. `Daya MW` maps to a separate megawatt column. Compound units follow the same rule: `Rate MiB/s` matches `Rate[MiB/s]`. Use one template column per unit. A bare unit needs a separating space: `DayamW` stays a single word. Ordinary qualifiers such as `Status draft` and `Status(draft)` remain distinct.
 
 | Source header | Template header | Result |
 | --- | --- | --- |
@@ -54,7 +56,7 @@ In version 0.2.0, letter case can change in the column label while a recognized 
 | `Payload [mB]` | `Payload [MB]` | Separate extra column |
 | `hamwar` | `HAMWAR` | Normalized match |
 
-The detector reads whole tokens, including symbols in parentheses, square brackets and compound expressions such as `mg/L`, `N·m` and `m/s²`. An underscore or hyphen can separate the label from a unit. Letters embedded in a word such as `HAMWAR` are ordinary text. In a label such as `As Of Date`, `as` is a word. Write `Duration (as)` to identify attoseconds explicitly.
+The detector reads whole tokens, including symbols in parentheses, square brackets and compound expressions such as `mg/L`, `N·m` and `m/s²`. An underscore or hyphen can separate the label from a unit. Letters embedded in a word such as `HAMWAR` are ordinary text. In a label such as `As Of Date`, `as` is a word. At the end of a header, `Duration as` uses the SI spelling for attoseconds and matches `Duration (as)`.
 
 | Family | Examples of spellings kept distinct |
 | --- | --- |

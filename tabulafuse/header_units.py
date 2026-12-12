@@ -20,16 +20,56 @@ _SYMBOL_KEYS.update((prefix + unit).casefold() for prefix in _BINARY_PREFIXES
 # Underscores are label separators. Digits and letters inside an identifier
 # stay together, so a word such as HAMWAR cannot contain a matched symbol.
 _TOKEN = re.compile(r"°?[^\W_]+|[()\[\]]")
+_UNIT_GROUP = re.compile(r" ?(?P<group>\([^()\[\]]+\)|\[[^()\[\]]+\])")
 _GLYPHS = str.maketrans({"µ": "μ", "Ω": "Ω", "K": "K"})
 _OPERATORS = frozenset("/·⋅*^⁻⁺")
 _PROSE_WORDS = frozenset({"am", "an", "as", "at"})
+# SI spellings that also look like prose after case folding (e.g. as and aS).
+_AMBIGUOUS_UNITS = {p + u for p in _SI_PREFIXES for u in _PREFIXABLE
+                    if (p + u).casefold() in _PROSE_WORDS}
 _PROSE_MODIFIERS = frozenset({"a", "bar", "bit", "min"})
+
+
+def _symbol_atom(word):
+    # Accept a numeric magnitude and common area/volume exponents (cm2, m³).
+    atom = word.lstrip("0123456789")
+    return atom[:-1] if atom.endswith(("2", "3", "²", "³")) else atom
+
+
+def _normalize_unit_group(match):
+    group = match["group"]
+    expression = group[1:-1].strip()
+    # Use the spaced spelling as the comparison key for a trailing unit.
+    # Keep internal annotations delimited so neighboring words cannot run together.
+    if match.end() == len(match.string) and expression.casefold() not in _PROSE_WORDS:
+        compact = (" " if match.start() else "") + expression
+    else:
+        compact = f"({expression})"
+    if expression in {"%", "‰", "°"}:
+        return compact
+
+    # A rate can include a named denominator, e.g. L/cow/day or breaths/min.
+    factors = expression.split("/")
+    has_symbol = False
+    for factor in factors:
+        words = _TOKEN.findall(factor)
+        if not words:
+            return match[0]
+        for word in words:
+            if _symbol_atom(word).casefold() in _SYMBOL_KEYS:
+                has_symbol = True
+            elif not word.isnumeric() and not (len(factors) > 1 and len(words) == 1):
+                return match[0]
+    return compact if has_symbol else match[0]
 
 
 @lru_cache(maxsize=512)
 def analyze_header(name):
     """Return the comparison key and the ordered symbols used for fuzzy matching."""
     text = " ".join(name.lstrip("\ufeff").split())
+    label, gap, suffix = text.rpartition(" ")
+    if gap and suffix in _AMBIGUOUS_UNITS:
+        text = f"{label}({suffix})"
     symbols = []
     depth = 0
 
@@ -43,10 +83,7 @@ def analyze_header(name):
             depth = max(0, depth - 1)
             return word
 
-        # Accept a numeric magnitude and common area/volume exponents (cm2, m³).
-        atom = word.lstrip("0123456789")
-        if atom.endswith(("2", "3", "²", "³")):
-            atom = atom[:-1]
+        atom = _symbol_atom(word)
         key = atom.casefold()
         if key not in _SYMBOL_KEYS:
             return word.casefold()
@@ -63,7 +100,7 @@ def analyze_header(name):
         return word.translate(_GLYPHS)
 
     folded = _TOKEN.sub(fold, text)
-    return folded, tuple(symbols)
+    return _UNIT_GROUP.sub(_normalize_unit_group, folded), tuple(symbols)
 
 
 def conflicting_unit_case(source, target):

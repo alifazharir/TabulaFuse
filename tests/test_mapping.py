@@ -149,8 +149,10 @@ def test_sector_aliases_with_custom_template(cfg, tmp_path, group, target, indon
     assert first[target] == second[target] == value
     assert first[other] == other_value
     mapping = {r["Source header"]: r for r in audit(result, "Column Mapping")}
+    normalized_headers = {"Water Turbidity [NTU]", "Process temperature [K]"}
     for header in (indonesian, english):
-        assert mapping[header]["Method"] == "alias"
+        expected_method = "normalized" if header in normalized_headers else "alias"
+        assert mapping[header]["Method"] == expected_method
         assert mapping[header]["Target header"] == target
     assert mapping[other]["Method"] == "unmatched"
     assert mapping[other]["Classification"] == "Extra"

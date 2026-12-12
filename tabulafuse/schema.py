@@ -23,9 +23,12 @@ def load_schema(cfg, temp):
     data = yaml.safe_load((root / "aliases.yaml").read_text(encoding="utf-8")) or {}
     aliases = {}
     for key, val in data.items():
-        if normalize(key) in aliases or not isinstance(val, str):
+        if not isinstance(key, str) or not isinstance(val, str):
             raise ConfigError("Invalid or ambiguous alias table.")
-        aliases[normalize(key)] = val
+        source = normalize(key)
+        if source in aliases and aliases[source] != val:
+            raise ConfigError("Invalid or ambiguous alias table.")
+        aliases[source] = val
     fields = {}
     if cfg.TEMPLATE_FILE:
         with book(cfg.TEMPLATE_FILE, temp, cfg) as wb:

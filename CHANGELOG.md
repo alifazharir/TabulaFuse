@@ -1,10 +1,12 @@
 # Changelog
 
-## 0.2.0
+## 0.2.2
 
-### Case-sensitive units in column headers
+### Unit symbols and header matching
 
-Header matching now preserves the capitalization of recognized unit symbols. Templates and alias tables can distinguish `mW` from `MW`, `Pa` from `pA`, and `MB` from `mB`. The same rule applies to separator matches and extra-column naming. Ordinary label text, including `HAMWAR`, still matches across case. The matcher skips aliases with conflicting symbol case and limits fuzzy suggestions to candidates with the same unit symbols. [Examples and symbol coverage](README.md#case-sensitive-unit-symbols)
+- Label text can differ in case. Recognized unit symbols keep their capitalization, including in compound units. This distinguishes `mW` from `MW`, `Pa` from `pA`, and `MB` from `mB`. Letters inside a word such as `HAMWAR` remain ordinary text.
+- A trailing unit can follow a space or appear in parentheses or square brackets. Spaces before the opening bracket and just inside either end are optional. For example, `Daya mW`, `Daya(mW)`, `Daya ( mW )` and `Daya[ mW ]` match one template column without an alias.
+- The separator fallback can match `Daya_mW` or `Daya-mW` to `Daya(mW)` when that template field is available. Aliases, separator matches, extra columns and fuzzy suggestions respect unit case. [Examples and symbol coverage](README.md#case-sensitive-unit-symbols)
 
 ## 0.1.0
 
