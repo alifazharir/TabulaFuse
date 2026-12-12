@@ -1,0 +1,28 @@
+# Starter claims schema. A configured reference workbook overrides this order.
+group: primary
+canonical_columns:
+  - Company Name
+  - Claim No
+  - Claims Id
+  - Claim Type
+  - Policy No
+  - Member No
+  - DOB
+  - Diagnose
+  - Claim Paid Amount
+  - Provider Name
+  - Remarks
+  - Patient Name
+  - Hospital Invoice No
+  - Description Diagnosa
+  - Category
+  - Benefit Code
+  - Event Start Date
+  - Event End Date
+  - Payment Date
+  - Bill. Amount
+  - Claim Approved
+  - Status
+  - Start Policy
+  - End Policy
+  - Claim Poolfund Amount

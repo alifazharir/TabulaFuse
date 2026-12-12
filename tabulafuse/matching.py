@@ -1,0 +1,83 @@
+from dataclasses import dataclass, field
+from difflib import get_close_matches
+
+from .errors import InputFailure
+
+
+def normalize(name):
+    return " ".join(name.lstrip("\ufeff").split()).casefold()
+
+
+@dataclass
+class Column:
+    position: int
+    raw: str
+    target: str
+    method: str
+    note: str = ""
+    extra: bool = False
+    types: set = field(default_factory=set)
+
+
+def match(headers, canonical, aliases, cfg, reserved):
+    by_key = {normalize(name): name for name in canonical}
+    columns = []
+    for pos, raw in enumerate(headers, 1):
+        name = str(raw) if raw is not None else ""
+        key = normalize(name)
+        if name in canonical:
+            target, method = name, "exact"
+        elif key in by_key:
+            target, method = by_key[key], "normalized"
+        elif aliases.get(key) in canonical:
+            target, method = aliases[key], "alias"
+        else:
+            target, method = name or f"Column {pos}", "unmatched"
+        extra = method == "unmatched" or target in reserved
+        note = "Input provenance retained separately" if target in reserved else ""
+        if method == "unmatched" and cfg.FUZZY_SUGGESTIONS and name:
+            hints = get_close_matches(key, by_key.keys(), n=1, cutoff=cfg.FUZZY_CUTOFF)
+            if hints:
+                note = "Suggestion only: " + by_key[hints[0]]
+        columns.append(Column(pos, name, target, method, note, extra))
+
+    priority = {"exact": 0, "normalized": 1, "alias": 2}
+    claimed = set()
+    for col in sorted((c for c in columns if not c.extra), key=lambda c: priority[c.method]):
+        if col.target in claimed:
+            if cfg.CONFLICT_POLICY == "error":
+                raise InputFailure("Multiple headers map to one canonical field")
+            col.note = "Mapping conflict for " + col.target
+            col.target, col.extra = col.raw, True
+        else:
+            claimed.add(col.target)
+    return columns
+
+
+def assign_extras(sources, canonical):
+    """Only combine identical headers with identical, non-empty observed type sets."""
+    used = {normalize(n) for n in canonical}
+    registry = {}
+    extras = []
+    for source in sources:
+        local = set()
+        for c in source.columns:
+            if not c.extra:
+                continue
+            key = (c.raw, frozenset(c.types))
+            shareable = bool(c.raw and c.types and not c.note.startswith("Mapping conflict"))
+            target = registry.get(key) if shareable else None
+            if target is None or target in local:
+                base = c.raw or f"Column {c.position}"
+                target = base
+                suffix = 1
+                while normalize(target) in used:
+                    suffix += 1
+                    target = f"{base} [{suffix}]"
+                used.add(normalize(target))
+                extras.append(target)
+                if shareable:
+                    registry.setdefault(key, target)
+            c.target = target
+            local.add(target)
+    return extras

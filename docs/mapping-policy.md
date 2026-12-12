@@ -1,0 +1,23 @@
+# Mapping and transformation policy
+
+1. Match an exact canonical spelling.
+2. Match after removing a leading BOM, folding case and collapsing whitespace. Punctuation remains significant.
+3. Match an explicitly approved alias whose target exists in the active group schema.
+4. Retain everything else. Fuzzy suggestions appear in the mapping report for review.
+
+When a source presents two candidates for one target, exact spelling takes precedence, followed by normalized and alias matches. Source order breaks ties. The default preserves remaining candidates under separate pink headers. Strict conflict policy rejects the workbook. Incoming fields named like generated provenance are retained separately.
+
+The extras union uses identical original spelling and equal nonempty observed type sets across sheets. Uncertain or conflicting types receive distinct names, such as `Detail [2]`. Multiple occurrences within one sheet remain distinct. Missing labels receive position-based names. The Unmatched tab lists locations and counts.
+
+Canonical fields use navy `#17365D` and white text. Additional fields use pink `#FFC0CB` and dark text. Only headers receive the classification style.
+
+## Values
+
+- A record is a nonempty physical row after the configured header row. Physical row numbers survive in `Baris Sumber`. Repeated IDs, repeated rows, revisions, gaps in the data and hidden records are supported.
+- Dates use explicitly configured parse formats. Defaults accept ISO dates and English month abbreviations on an English date locale. Ambiguous strings stay visible and produce a warning. Native Excel dates use the workbook epoch.
+- String identifiers retain their original characters. Numeric IDs with a simple zero mask such as `000000` regain display padding. Leading zeros already lost upstream require a known width.
+- Valid numeric year/month values produce the first day of the reporting month when `Bulan Lapor` is absent. The source component fields remain available. Invalid components produce a warning.
+- Text-to-percentage conversion and null replacements require opt-in per canonical field. The configured financial comparison field is protected against these transforms.
+- Numeric amounts retain the input value. If the writer cannot represent the original numeric digits, the program stores those digits as text and flags the row. Financial sign-off then requires review.
+- Formulas use the saved cache. An absent cache retains formula text as a literal with a warning. Shared formula followers without an expression use a literal marker. There is no Excel calculation engine. Formula-like input strings remain inert. Excel errors are retained as visible text.
+- The output is a table of values. Input visual styling, macros, comments, original formula logic and charts are outside the compilation format.

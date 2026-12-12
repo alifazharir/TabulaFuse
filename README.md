@@ -1,2 +1,70 @@
 # TabulaFuse
+
 TabulaFuse is a local-first, auditable, memory-efficient Python tool for consolidating heterogeneous Excel workbooks through configurable schema matching, source tracking, visual column classification, and automated reconciliation.
+
+One run produces a workbook per selected group and an audit workbook that compares source records with the saved output. The included profiles model health-claims fields. Other domains can supply their own YAML schemas, template sheets, group names and routing rules.
+
+## Windows quick start
+
+Use Python 3.11 or newer. The source checkout runs locally without Microsoft Excel or a service account.
+
+```powershell
+cd "D:\Documents\Project Github\TabulaFuse"
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python examples/make_demo.py
+python main.py
+```
+
+The demo generator creates two synthetic files in `data/input` and refuses to replace an existing sample. For a production run, set `INPUT_DIR` in `main.py` to a folder containing only the intended sources. Set `OUTPUT_DIR` there as well. If PowerShell activation is restricted, invoke `.\.venv\Scripts\python.exe main.py` directly.
+
+## Configure a run
+
+| Location | Settings |
+| --- | --- |
+| `main.py` | Input and output paths, application entrypoint |
+| `config.py` | Groups, ordered file/sheet globs, skipped sheets, header row, template, colors, date formats, amount checks, conflict policy, logging, temp path, cache budget and sheet size |
+| `schemas/<group>.yaml` | Ordered canonical business fields |
+| `schemas/aliases.yaml` | Approved source-to-canonical field names |
+| `.env` | Optional password candidates |
+
+Routing evaluates the relative input path and worksheet title together, in rule order. Write a specific rule for mixed workbooks or filenames without a group indicator. A group omitted from `GROUPS` is excluded. An unclassified sheet fails its workbook. The default rules look for `Primary` or `Secondary` in the sheet name first, then in the file path. Customize `ROUTES` for your own naming convention. Hidden rows and worksheets participate unless the sheet is excluded.
+
+For a reference workbook, set `TEMPLATE_FILE` and the exact group-to-sheet names in `TEMPLATE_SHEETS`. Template headers must occupy a contiguous configured header row. Four provenance/reporting fields appear first, followed by the remaining template fields in order. The historical 2025 template was unavailable during the build. The bundled YAML profiles describe the fields identified in the scaffold and supplied mapping, and can be used immediately.
+
+## Read the output
+
+Each invocation creates a new run directory under `OUTPUT_DIR`. Paths are printed at completion.
+
+| File | Contents |
+| --- | --- |
+| `Compiled_primary.xlsx`, `Compiled_secondary.xlsx` | Rows for each observed selected group. Navy headers identify metadata and canonical fields, pink headers identify additional source fields. |
+| `Compilation_Summary.xlsx` | Overview, Per Source, Pemetaan Kolom, Unmatched, Warnings, Password Status and Reconciliation. |
+| `data/logs/<run>.log` | Aggregate status and workbook count when enabled. |
+
+In the default demo, the two input workbooks each contain two sheets with four rows apiece. The compiled result contains 8 rows per group, 16 overall, and a total paid amount of 90. Repeated IDs and BEFORE/AFTER rows survive. `Total Bayar` and `Claim Paid Amount` share the canonical amount column. `Legacy note` and `New note` remain available on the right.
+
+`RECONCILED` covers selected sources whose row counts, comparable amounts and per-source sequence checks agree. `ROWS VERIFIED` indicates that amount checking was disabled. `REVIEW REQUIRED`, `INCOMPLETE` and `NO DATA` produce exit code 2. A configuration or output failure uses exit code 1. Warnings can accompany a reconciled run, including date parsing or intentionally preserved input values. Scope exclusions appear in the audit.
+
+## Passwords and privacy
+
+Copy `.env.example` to `.env`. Store candidate lists as JSON in the two documented variables. The reader checks for a plain ZIP workbook first. For supported encrypted packages it tries distinct file-specific candidates, then global candidates, stopping after successful verification. Decrypted data, row staging and shared strings live on local disk for the duration of the run. [Privacy and encryption](docs/security.md)
+
+## Development
+
+```powershell
+python -m pip install -e ".[dev]"
+python -m pytest -q
+python examples/benchmark.py --per-sheet 25000
+```
+
+The benchmark generates its own inputs and measures the full engine including output readback. See [architecture](docs/architecture.md), [mapping and transformations](docs/mapping-policy.md), [performance](docs/performance.md), [troubleshooting](docs/troubleshooting.md) and [contributing](CONTRIBUTING.md).
+
+## Design references
+
+- Approved alias-table design draws on the `mapping_table` example. The upstream root contained no license file at review. [Sven-Bo / merge-excel-files-different-headers](https://github.com/Sven-Bo/merge-excel-files-different-headers)
+- Batch discovery, source attribution, summary reporting and CLI tests informed the audit design. The upstream repository distributes its implementation under MIT. [lucas-cr-dev / excel-batch-tool](https://github.com/lucas-cr-dev/excel-batch-tool)
+- Union-of-columns handling and schema warnings informed retention of additional fields. The upstream root contained no license file at review. [desikanv / Excel-Consolidator](https://github.com/desikanv/Excel-Consolidator)
+
+TabulaFuse contains an original implementation. [MIT license](LICENSE)
