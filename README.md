@@ -4,7 +4,7 @@ TabulaFuse is a local-first, auditable, memory-efficient Python tool for consoli
 
 One run produces a workbook per selected group and an audit workbook that compares source records with the saved output. The included profiles model health-claims fields. Other domains can supply their own YAML schemas, template sheets, group names and routing rules.
 
-**New to TabulaFuse?** Follow the demo, configure your folders, choose reports and verify your results in the [TabulaFuse Wiki](docs/wiki/Home.md).
+**New to TabulaFuse?** Follow the demo, configure your folders, choose reports and verify your results in the [TabulaFuse Wiki](https://github.com/alifazharir/TabulaFuse/wiki/Home).
 
 ## Windows quick start
 
