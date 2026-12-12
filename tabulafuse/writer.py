@@ -51,7 +51,7 @@ def write_group(path, sources, canonical, extras, cfg, temp):
         for source in sources:
             positions = {c.position: index[c.target] for c in source.columns}
             winners = {c.target: c for c in source.columns if not c.extra}
-            pairs = [(winners[c.candidate_for], c) for c in source.columns if c.candidate_for in winners] if cfg.SUMMARY_SHEETS["Perbandingan Kandidat"] else []
+            pairs = [(winners[c.candidate_for], c) for c in source.columns if c.candidate_for in winners] if cfg.SUMMARY_SHEETS["Candidate Comparison"] else []
             for winner, other in pairs:
                 source.comparisons[winner.position, other.position] = ([0] * 5, [])
             with source.spool.open("rb") as stream:
@@ -96,7 +96,7 @@ def verify(path, sources, cfg, temp):
                 for _, cells in stream:
                     data = {c["column"]: c.get("decimal", c["value"]) for c in cells}
                     source = lookup[data[fields["Sumber File"]], data[fields["Sumber Sheet"]]]
-                    if cfg.SUMMARY_SHEETS["Keterisian Kolom"]:
+                    if cfg.SUMMARY_SHEETS["Column Completeness"]:
                         for pos, value in data.items():
                             if value is not None and value != "":
                                 name = names[pos]

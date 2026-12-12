@@ -28,14 +28,14 @@ def settings():
     sheets = {
         "Overview": is_overview_added,
         "Per Source": is_per_source_added,
-        "Pemetaan Kolom": is_column_mapping_added,
+        "Column Mapping": is_column_mapping_added,
         "Unmatched": is_unmatched_added,
         "Warnings": is_warnings_added,
         "Password Status": is_password_status_added,
         "Reconciliation": is_reconciliation_added,
-        "Keterisian Kolom": is_column_completeness_added,
-        "Perbandingan Kandidat": is_candidate_comparison_added,
-        "Perbandingan Antar-Run": is_run_comparison_added,
+        "Column Completeness": is_column_completeness_added,
+        "Candidate Comparison": is_candidate_comparison_added,
+        "Run Comparison": is_run_comparison_added,
     }
     return SimpleNamespace(**policies, SUMMARY_SHEETS=sheets, HASH_INPUTS=compare_file_hashes, INPUT_DIR=INPUT_DIR, OUTPUT_DIR=OUTPUT_DIR)
 

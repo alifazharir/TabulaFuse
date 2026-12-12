@@ -32,7 +32,7 @@ The acceptance and verification details are in README.md and docs/performance.md
     well-defined, otherwise flag missing values.
 13. Use appropriate data types: ID as text if needed, Excel dates with consistent
     formatting; test numeric paid amounts; don't silently change claim amount.
-14. Summary workbook tabs: Overview, Per Source, Pemetaan Kolom, Unmatched,
+14. Summary workbook tabs: Overview, Per Source, Column Mapping, Unmatched,
     Warnings, Password Status, Reconciliation. Count rows and sum Claim Paid
     Amount by file/sheet/target; explain mismatch, empty IDs, errors.
 15. Provide user-friendly actionable error messages for bad password, unsupported

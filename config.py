@@ -18,7 +18,7 @@ ROUTES = [
     ("*primary*", "*", "primary"),
 ]
 DEFAULT_GROUP = None  # Set to a selected group for other domains or unlabelled inputs.
-SKIP_SHEETS = ("Ringkasan", "Pemetaan Kolom", "Overview")
+SKIP_SHEETS = ("Ringkasan", "Pemetaan Kolom", "Column Mapping", "Overview")
 # Optional workbook overriding YAML field order. Example: ROOT / "Header Worksheet 2025.xlsx"
 TEMPLATE_FILE = None
 TEMPLATE_SHEETS = {"primary": "Primary", "secondary": "Secondary"}

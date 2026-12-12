@@ -32,6 +32,8 @@ In config.py, each ROUTES entry contains a file pattern, a sheet pattern and a g
 
 Canonical column order comes from schemas/<group>.yaml or the configured template. In schemas/aliases.yaml, an entry such as `"Total Bayar": "Claim Paid Amount"` approves a business alias. Case and whitespace variations match automatically. A header such as Claim-Paid-Amount can use the separator fallback when the canonical field is available. With both CLAIM PAID AMOUNT and Claim_Paid_Amount in one sheet, the former supplies the canonical amount and the latter is preserved as an extra.
 
+English and Indonesian source headers can map to the same field. For example, `Paid Claim Amount` and `Total Bayar` both map to `Claim Paid Amount`. `Billed Amount` maps to `Bill. Amount`, while `Approved Claim Amount` maps to `Claim Approved`.
+
 ## 4. Choose the summary sheets
 
 Edit the existing assignments under **Compilation Summary Settings** in main.py. Python uses capitalized `True` and `False`. Each switch controls the worksheet in the same row.
@@ -40,14 +42,14 @@ Edit the existing assignments under **Compilation Summary Settings** in main.py.
 | --- | --- | --- | --- |
 | is_overview_added | Overview | True | Run status and totals |
 | is_per_source_added | Per Source | True | Counts per workbook and sheet |
-| is_column_mapping_added | Pemetaan Kolom | True | Original header, output header and matching method |
+| is_column_mapping_added | Column Mapping | True | Original header, output header and matching method |
 | is_unmatched_added | Unmatched | True | Extra columns and their sources |
 | is_warnings_added | Warnings | True | Reasons, occurrence counts and first affected row |
 | is_password_status_added | Password Status | True | Which workbooks opened successfully |
 | is_reconciliation_added | Reconciliation | True | Source counts and amounts compared with saved values |
-| is_column_completeness_added | Keterisian Kolom | True | Filled and empty counts, including absent headers |
-| is_candidate_comparison_added | Perbandingan Kandidat | True | Conflicting values and examples with source row numbers |
-| is_run_comparison_added | Perbandingan Antar-Run | False | Changes against an earlier compilation |
+| is_column_completeness_added | Column Completeness | True | Filled and empty counts, including absent headers |
+| is_candidate_comparison_added | Candidate Comparison | True | Conflicting values and examples with source row numbers |
+| is_run_comparison_added | Run Comparison | False | Changes against an earlier compilation |
 
 To compare monthly deliveries, enable the following settings before compiling both deliveries into the same output root:
 
@@ -60,6 +62,6 @@ The first enabled run writes comparison.json as its baseline. The next enabled r
 
 ## 5. Check the result
 
-Start with Overview, then use Per Source and Reconciliation to check which sheets and amounts were verified. In a compiled workbook, blue headers are canonical or metadata fields and pink headers retain extra source fields. Use Sumber File, Sumber Sheet and Baris Sumber to trace a value back to its original cell's row. Keterisian Kolom counts numeric zero as filled. Perbandingan Kandidat shows up to five examples per candidate pair where values differ or only the candidate is populated.
+Start with Overview, then use Per Source and Reconciliation to check which sheets and amounts were verified. In a compiled workbook, blue headers are canonical or metadata fields and pink headers retain extra source fields. Use Sumber File, Sumber Sheet and Baris Sumber to trace a value back to its original cell's row. Column Completeness counts numeric zero as filled. Candidate Comparison shows up to five examples per candidate pair where values differ or only the candidate is populated.
 
 For a failed or partially processed run, open Password Status and Warnings before using the totals. [Troubleshooting](../troubleshooting.md) · [Mapping policy](../mapping-policy.md)

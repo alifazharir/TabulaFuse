@@ -43,9 +43,9 @@ For example, `Provider-Name` can populate `Provider Name`. If a sheet contains b
 
 ## Summary switches in main.py
 
-Each `is_*_added` boolean independently includes its worksheet. Nine default to True. Perbandingan Antar-Run defaults to False. With all switches False the run produces compiled data without a summary workbook. Reconciliation still runs.
+Each `is_*_added` boolean independently includes its worksheet. Nine default to True. Run Comparison defaults to False. With all switches False the run produces compiled data without a summary workbook. Reconciliation still runs.
 
-Keterisian Kolom counts saved values, including zero. Perbandingan Kandidat compares selected and competing staged values and includes up to five differing or candidate-only source rows per pair. When enabled, Perbandingan Antar-Run compares header sets by group and sheet and relative input filenames with the previous run containing comparison.json in the output folder. Its first run creates a baseline. Set compare_file_hashes in main.py on both runs to identify identical files even after renaming.
+Column Completeness counts saved values, including zero. Candidate Comparison compares selected and competing staged values and includes up to five differing or candidate-only source rows per pair. When enabled, Run Comparison compares header sets by group and sheet and relative input filenames with the previous run containing comparison.json in the output folder. Its first run creates a baseline. Set compare_file_hashes in main.py on both runs to identify identical files even after renaming.
 
 ## Read the output
 
@@ -54,7 +54,7 @@ Each invocation creates a new run directory under `OUTPUT_DIR`. Paths are printe
 | File | Contents |
 | --- | --- |
 | `Compiled_primary.xlsx`, `Compiled_secondary.xlsx` | Rows for each observed selected group. Navy headers identify metadata and canonical fields, pink headers identify additional source fields. |
-| `Compilation_Summary.xlsx` | Nine default sheets covering run totals, source records, mappings, extra fields, warnings, opening status, reconciliation, column completeness and competing candidates. Enable Perbandingan Antar-Run for the tenth sheet. |
+| `Compilation_Summary.xlsx` | Nine default sheets covering run totals, source records, mappings, extra fields, warnings, opening status, reconciliation, column completeness and competing candidates. Enable Run Comparison for the tenth sheet. |
 | `data/logs/<run>.log` | Aggregate status and workbook count when enabled. |
 
 In the default demo, the two input workbooks each contain two sheets with four rows apiece. The compiled result contains 8 rows per group, 16 overall, and a total paid amount of 90. Repeated IDs and BEFORE/AFTER rows survive. `Total Bayar` and `Claim Paid Amount` share the canonical amount column. `Legacy note` and `New note` remain available on the right.

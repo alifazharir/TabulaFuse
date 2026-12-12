@@ -55,7 +55,7 @@ def report(path, status, files, sources, fields, extras, cfg, temp):
                              "Source amount", "Output amount", "Check"],
               ((s.file, s.sheet, s.group, s.before.count, s.after.count, s.before.count - s.after.count,
                 money(s.before, check), money(s.after, check), s.result(check)) for s in sources))
-        table("Pemetaan Kolom", ["File", "Sheet", "Group", "Position", "Source header", "Target header",
+        table("Column Mapping", ["File", "Sheet", "Group", "Position", "Source header", "Target header",
                                  "Method", "Classification", "Reason / suggestion", "Workbook accepted"],
               ((s.file, s.sheet, s.group, c.position, c.raw, c.target, c.method,
                 "Extra" if c.extra else "Canonical", c.note, s.committed) for s in sources for c in s.columns))
@@ -84,7 +84,7 @@ def report(path, status, files, sources, fields, extras, cfg, temp):
                 s.before.unknown, s.after.unknown, s.before.fingerprint.digest() == s.after.fingerprint.digest(),
                 s.result(check)) for s in sources))
         from .reports import coverage, candidates, changes
-        table("Keterisian Kolom", ["File", "Sheet", "Group", "Output field", "Source header", "Method", "Rows", "Filled", "Empty", "Filled (%)", "Status"], coverage(sources, fields))
-        table("Perbandingan Kandidat", ["File", "Sheet", "Field", "Selected", "Candidate", "Equal", "Different", "Selected only", "Candidate only", "Both empty", "Example row", "Selected value", "Candidate value"], candidates(sources))
-        if cfg.SUMMARY_SHEETS["Perbandingan Antar-Run"]:
-            table("Perbandingan Antar-Run", ["Scope", "Group", "Sheet", "Field", "Previous", "Current", "Change"], changes(path.parent, sources, files, cfg, status))
+        table("Column Completeness", ["File", "Sheet", "Group", "Output field", "Source header", "Method", "Rows", "Filled", "Empty", "Filled (%)", "Status"], coverage(sources, fields))
+        table("Candidate Comparison", ["File", "Sheet", "Field", "Selected", "Candidate", "Equal", "Different", "Selected only", "Candidate only", "Both empty", "Example row", "Selected value", "Candidate value"], candidates(sources))
+        if cfg.SUMMARY_SHEETS["Run Comparison"]:
+            table("Run Comparison", ["Scope", "Group", "Sheet", "Field", "Previous", "Current", "Change"], changes(path.parent, sources, files, cfg, status))

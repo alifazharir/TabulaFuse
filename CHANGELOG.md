@@ -12,3 +12,14 @@ The GitHub version now uses English names for four Python settings in `main.py`.
 | `is_keterisian_kolom_added` | `is_column_completeness_added` |
 | `is_perbandingan_kandidat_added` | `is_candidate_comparison_added` |
 | `is_perbandingan_antar_run_added` | `is_run_comparison_added` |
+
+### English audit worksheet names and bilingual header aliases
+
+| Previous worksheet | Current worksheet |
+| --- | --- |
+| Pemetaan Kolom | Column Mapping |
+| Keterisian Kolom | Column Completeness |
+| Perbandingan Kandidat | Candidate Comparison |
+| Perbandingan Antar-Run | Run Comparison |
+
+Existing Indonesian aliases are retained alongside English header variants. Paid, billed and approved claim amounts map to separate fields.

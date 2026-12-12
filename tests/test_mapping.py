@@ -84,3 +84,14 @@ def test_separator_generalizes(cfg, name):
         assert col.method == "normalized"
     else:
         assert col.extra
+
+
+def test_bilingual_financial_aliases(cfg):
+    workbook(cfg.INPUT_DIR / "a.xlsx", ["Total Bayar", "Billed", "Accepted"], [[7, 12, 9]])
+    workbook(cfg.INPUT_DIR / "b.xlsx", ["Paid Claim Amount", "Billed Amount", "Approved Claim Amount"], [[5, 11, 8]])
+    result = run(cfg)
+    assert result.status == "RECONCILED"
+    assert [(r["Claim Paid Amount"], r["Bill. Amount"], r["Claim Approved"]) for r in output(result)] == [
+        (7, 12, 9), (5, 11, 8)]
+    mappings = audit(result, "Column Mapping")
+    assert len(mappings) == 6 and all(row["Method"] == "alias" for row in mappings)
