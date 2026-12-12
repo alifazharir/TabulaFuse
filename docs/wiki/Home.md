@@ -34,25 +34,25 @@ Canonical column order comes from schemas/<group>.yaml or the configured templat
 
 ## 4. Choose the summary sheets
 
-Edit the existing assignments under **Pengaktifan Compilation Summary** in main.py. Python uses capitalized `True` and `False`. Each switch controls the worksheet in the same row.
+Edit the existing assignments under **Compilation Summary Settings** in main.py. Python uses capitalized `True` and `False`. Each switch controls the worksheet in the same row.
 
 | Switch | Worksheet | Default | What to look for |
 | --- | --- | --- | --- |
 | is_overview_added | Overview | True | Run status and totals |
 | is_per_source_added | Per Source | True | Counts per workbook and sheet |
-| is_pemetaan_kolom_added | Pemetaan Kolom | True | Original header, output header and matching method |
+| is_column_mapping_added | Pemetaan Kolom | True | Original header, output header and matching method |
 | is_unmatched_added | Unmatched | True | Extra columns and their sources |
 | is_warnings_added | Warnings | True | Reasons, occurrence counts and first affected row |
 | is_password_status_added | Password Status | True | Which workbooks opened successfully |
 | is_reconciliation_added | Reconciliation | True | Source counts and amounts compared with saved values |
-| is_keterisian_kolom_added | Keterisian Kolom | True | Filled and empty counts, including absent headers |
-| is_perbandingan_kandidat_added | Perbandingan Kandidat | True | Conflicting values and examples with source row numbers |
-| is_perbandingan_antar_run_added | Perbandingan Antar-Run | False | Changes against an earlier compilation |
+| is_column_completeness_added | Keterisian Kolom | True | Filled and empty counts, including absent headers |
+| is_candidate_comparison_added | Perbandingan Kandidat | True | Conflicting values and examples with source row numbers |
+| is_run_comparison_added | Perbandingan Antar-Run | False | Changes against an earlier compilation |
 
 To compare monthly deliveries, enable the following settings before compiling both deliveries into the same output root:
 
 ```python
-is_perbandingan_antar_run_added = True
+is_run_comparison_added = True
 compare_file_hashes = True
 ```
 
