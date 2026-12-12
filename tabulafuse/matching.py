@@ -16,11 +16,20 @@ class Column:
     method: str
     note: str = ""
     extra: bool = False
+    candidate_for: str = ""
     types: set = field(default_factory=set)
 
 
 def match(headers, canonical, aliases, cfg, reserved):
     by_key = {normalize(name): name for name in canonical}
+    present = {normalize(str(h)) for h in headers if h is not None}
+    occupied = present | {normalize(aliases[k]) for k in present if k in aliases}
+    def separator_key(name):
+        return normalize(name.replace("_", " ").replace("-", " "))
+
+    candidates = {}
+    for name in canonical:
+        candidates.setdefault(separator_key(name), []).append(name)
     columns = []
     for pos, raw in enumerate(headers, 1):
         name = str(raw) if raw is not None else ""
@@ -35,18 +44,31 @@ def match(headers, canonical, aliases, cfg, reserved):
             target, method = name or f"Column {pos}", "unmatched"
         extra = method == "unmatched" or target in reserved
         note = "Input provenance retained separately" if target in reserved else ""
-        if method == "unmatched" and cfg.FUZZY_SUGGESTIONS and name:
+        options = candidates.get(separator_key(name), []) if "_" in name or "-" in name else []
+        if method == "unmatched" and options:
+            if len(options) > 1:
+                note = "Ambiguous separator match"
+            elif normalize(options[0]) in occupied:
+                note = "Separator fallback skipped: target already matched"
+            else:
+                target, method, extra = options[0], "separator", options[0] in reserved
+                note = "Matched by treating underscores and hyphens as spaces"
+        elif method == "unmatched" and cfg.FUZZY_SUGGESTIONS and name:
             hints = get_close_matches(key, by_key.keys(), n=1, cutoff=cfg.FUZZY_CUTOFF)
             if hints:
                 note = "Suggestion only: " + by_key[hints[0]]
-        columns.append(Column(pos, name, target, method, note, extra))
+        col = Column(pos, name, target, method, note, extra)
+        if note.startswith("Separator fallback skipped"):
+            col.candidate_for = options[0]
+        columns.append(col)
 
-    priority = {"exact": 0, "normalized": 1, "alias": 2}
+    priority = {"exact": 0, "normalized": 1, "alias": 2, "separator": 3}
     claimed = set()
     for col in sorted((c for c in columns if not c.extra), key=lambda c: priority[c.method]):
         if col.target in claimed:
             if cfg.CONFLICT_POLICY == "error":
                 raise InputFailure("Multiple headers map to one canonical field")
+            col.candidate_for = col.target
             col.note = "Mapping conflict for " + col.target
             col.target, col.extra = col.raw, True
         else:

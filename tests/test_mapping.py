@@ -62,3 +62,25 @@ def test_template_controls_order_and_is_excluded(cfg):
     row, = output(result)
     assert list(row)[4:] == ["City", "Claim Paid Amount", "Zip", "Extra"]
     assert len(audit(result, "Password Status")) == 1
+
+@pytest.mark.parametrize("headers,expected", [
+    (["Claim_Paid_Amount"], [("separator", False)]),
+    (["Claim_Paid_Amount", "CLAIM PAID AMOUNT"], [("unmatched", True), ("normalized", False)]),
+    (["Claim Paid Amount", "Claim_Paid_Amount"], [("exact", False), ("unmatched", True)]),
+])
+def test_paid_underscore_fallback(cfg, headers, expected):
+    cfg.CONFLICT_POLICY = "error"
+    cols = match(headers, ["Claim Paid Amount"], {}, cfg, ())
+    assert [(c.method, c.extra) for c in cols] == expected
+    assert [c.target for c in cols if not c.extra] == ["Claim Paid Amount"]
+
+
+@pytest.mark.parametrize("name", ["Provider_Name", "provider-name", "Provider_-_Name"])
+def test_separator_generalizes(cfg, name):
+    col, = match([name], ["Provider Name"], {}, cfg, ())
+    assert (col.target, col.method, col.extra) == ("Provider Name", "separator", False)
+    col, = match([name], ["Provider Name", "Provider-Name"], {}, cfg, ())
+    if name == "provider-name":
+        assert col.method == "normalized"
+    else:
+        assert col.extra

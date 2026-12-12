@@ -4,6 +4,8 @@ TabulaFuse is a local-first, auditable, memory-efficient Python tool for consoli
 
 One run produces a workbook per selected group and an audit workbook that compares source records with the saved output. The included profiles model health-claims fields. Other domains can supply their own YAML schemas, template sheets, group names and routing rules.
 
+**New to TabulaFuse?** Follow the demo, configure your folders, choose reports and verify your results in the [TabulaFuse Wiki](docs/wiki/Home.md).
+
 ## Windows quick start
 
 Use Python 3.11 or newer. The source checkout runs locally without Microsoft Excel or a service account.
@@ -33,6 +35,18 @@ Routing evaluates the relative input path and worksheet title together, in rule 
 
 For a reference workbook, set `TEMPLATE_FILE` and the exact group-to-sheet names in `TEMPLATE_SHEETS`. Template headers must occupy a contiguous configured header row. Four provenance/reporting fields appear first, followed by the remaining template fields in order. The historical 2025 template was unavailable during the build. The bundled YAML profiles describe the fields identified in the scaffold and supplied mapping, and can be used immediately.
 
+## Header matching priority
+
+Within each sheet, exact canonical headers take priority, followed by normalized matches (case and whitespace), approved aliases, and finally separator matches. A source header containing underscores or hyphens can use the separator fallback when treating those characters as spaces identifies one available canonical field. The mapping report records this method as `separator`.
+
+For example, `Provider-Name` can populate `Provider Name`. If a sheet contains both `Claim_Paid_Amount` and `CLAIM PAID AMOUNT`, the uppercase header wins as a `normalized` match regardless of column order. The underscore column stays separate with a pink header. If only `Claim_Paid_Amount` is present, it populates `Claim Paid Amount` through the separator fallback.
+
+## Summary switches in main.py
+
+Each `is_*_added` boolean independently includes its worksheet. Nine default to True. Perbandingan Antar-Run defaults to False. With all switches False the run produces compiled data without a summary workbook. Reconciliation still runs.
+
+Keterisian Kolom counts saved values, including zero. Perbandingan Kandidat compares selected and competing staged values and includes up to five differing or candidate-only source rows per pair. When enabled, Perbandingan Antar-Run compares header sets by group and sheet and relative input filenames with the previous run containing comparison.json in the output folder. Its first run creates a baseline. Set compare_file_hashes in main.py on both runs to identify identical files even after renaming.
+
 ## Read the output
 
 Each invocation creates a new run directory under `OUTPUT_DIR`. Paths are printed at completion.
@@ -40,7 +54,7 @@ Each invocation creates a new run directory under `OUTPUT_DIR`. Paths are printe
 | File | Contents |
 | --- | --- |
 | `Compiled_primary.xlsx`, `Compiled_secondary.xlsx` | Rows for each observed selected group. Navy headers identify metadata and canonical fields, pink headers identify additional source fields. |
-| `Compilation_Summary.xlsx` | Overview, Per Source, Pemetaan Kolom, Unmatched, Warnings, Password Status and Reconciliation. |
+| `Compilation_Summary.xlsx` | Nine default sheets covering run totals, source records, mappings, extra fields, warnings, opening status, reconciliation, column completeness and competing candidates. Enable Perbandingan Antar-Run for the tenth sheet. |
 | `data/logs/<run>.log` | Aggregate status and workbook count when enabled. |
 
 In the default demo, the two input workbooks each contain two sheets with four rows apiece. The compiled result contains 8 rows per group, 16 overall, and a total paid amount of 90. Repeated IDs and BEFORE/AFTER rows survive. `Total Bayar` and `Claim Paid Amount` share the canonical amount column. `Legacy note` and `New note` remain available on the right.

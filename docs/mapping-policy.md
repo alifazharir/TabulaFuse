@@ -3,7 +3,8 @@
 1. Match an exact canonical spelling.
 2. Match after removing a leading BOM, folding case and collapsing whitespace. Punctuation remains significant.
 3. Match an explicitly approved alias whose target exists in the active group schema.
-4. Retain everything else. Fuzzy suggestions appear in the mapping report for review.
+4. For a source header containing underscores or hyphens, treat these separators as spaces when comparing with canonical names. A unique target still available after exact, normalized and approved alias matches is recorded as separator. This decision applies per sheet, regardless of header order.
+5. Retain everything else. Fuzzy suggestions appear in the mapping report for review.
 
 When a source presents two candidates for one target, exact spelling takes precedence, followed by normalized and alias matches. Source order breaks ties. The default preserves remaining candidates under separate pink headers. Strict conflict policy rejects the workbook. Incoming fields named like generated provenance are retained separately.
 

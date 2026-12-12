@@ -52,5 +52,5 @@ def test_empty_input_reports_no_data(cfg):
     assert result.status == "NO DATA"
     wb = load_workbook(result.directory / "Compilation_Summary.xlsx", read_only=True)
     assert wb.sheetnames == ["Overview", "Per Source", "Pemetaan Kolom", "Unmatched", "Warnings",
-                              "Password Status", "Reconciliation"]
+                              "Password Status", "Reconciliation", "Keterisian Kolom", "Perbandingan Kandidat"]
     wb.close()

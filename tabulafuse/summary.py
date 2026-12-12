@@ -43,8 +43,12 @@ def report(path, status, files, sources, fields, extras, cfg, temp):
     for group in fields:
         overview.extend([(f"Canonical fields including metadata: {group}", len(fields[group])),
                          (f"Unmatched fields: {group}", len(extras.get(group, [])))])
+    if not any(cfg.SUMMARY_SHEETS.values()):
+        return
     with output_book(path) as wb:
         def table(title, names, records):
+            if not cfg.SUMMARY_SHEETS[title]:
+                return
             write_table(wb, title, names, records, cfg, temp)
         table("Overview", ["Metric", "Value"], overview)
         table("Per Source", ["File", "Sheet", "Group", "Observed rows", "Output rows", "Missing observed rows",
@@ -79,3 +83,8 @@ def report(path, status, files, sources, fields, extras, cfg, temp):
               ((s.file, s.sheet, s.group, s.before.count, s.after.count, money(s.before, check), money(s.after, check),
                 s.before.unknown, s.after.unknown, s.before.fingerprint.digest() == s.after.fingerprint.digest(),
                 s.result(check)) for s in sources))
+        from .reports import coverage, candidates, changes
+        table("Keterisian Kolom", ["File", "Sheet", "Group", "Output field", "Source header", "Method", "Rows", "Filled", "Empty", "Filled (%)", "Status"], coverage(sources, fields))
+        table("Perbandingan Kandidat", ["File", "Sheet", "Field", "Selected", "Candidate", "Equal", "Different", "Selected only", "Candidate only", "Both empty", "Example row", "Selected value", "Candidate value"], candidates(sources))
+        if cfg.SUMMARY_SHEETS["Perbandingan Antar-Run"]:
+            table("Perbandingan Antar-Run", ["Scope", "Group", "Sheet", "Field", "Previous", "Current", "Change"], changes(path.parent, sources, files, cfg, status))

@@ -50,9 +50,25 @@ def write_group(path, sources, canonical, extras, cfg, temp):
         written = 1
         for source in sources:
             positions = {c.position: index[c.target] for c in source.columns}
+            winners = {c.target: c for c in source.columns if not c.extra}
+            pairs = [(winners[c.candidate_for], c) for c in source.columns if c.candidate_for in winners] if cfg.SUMMARY_SHEETS["Perbandingan Kandidat"] else []
+            for winner, other in pairs:
+                source.comparisons[winner.position, other.position] = ([0] * 5, [])
             with source.spool.open("rb") as stream:
                 for _ in range(source.before.count):
                     row, values, period = pickle.load(stream)
+                    for winner, other in pairs:
+                        a, b = values.get(winner.position), values.get(other.position)
+                        if a is None:
+                            category = 4 if b is None else 3
+                        elif b is None:
+                            category = 2
+                        else:
+                            category = 0 if a == b and isinstance(a, bool) == isinstance(b, bool) else 1
+                        counts, examples = source.comparisons[winner.position, other.position]
+                        counts[category] += 1
+                        if category in (1, 3) and len(examples) < 5:
+                            examples.append((row, a, b))
                     if written == cfg.ROWS_PER_SHEET:
                         sheet.close()
                         sheet = new_sheet(wb, f"Data {len(wb.worksheets) + 1}", fields, len(canonical), cfg, temp)
@@ -76,8 +92,14 @@ def verify(path, sources, cfg, temp):
             with rows(reader, sheet) as stream:
                 _, header = next(stream)
                 fields = {c["value"]: c["column"] for c in header}
+                names = {v: k for k, v in fields.items()}
                 for _, cells in stream:
                     data = {c["column"]: c.get("decimal", c["value"]) for c in cells}
                     source = lookup[data[fields["Sumber File"]], data[fields["Sumber Sheet"]]]
+                    if cfg.SUMMARY_SHEETS["Keterisian Kolom"]:
+                        for pos, value in data.items():
+                            if value is not None and value != "":
+                                name = names[pos]
+                                source.filled[name] = source.filled.get(name, 0) + 1
                     source.after.add(int(data[fields["Baris Sumber"]]), data.get(fields.get(cfg.AMOUNT_FIELD)),
                                      cfg.CHECK_CLAIM_PAID_TOTAL)

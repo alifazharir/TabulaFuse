@@ -37,6 +37,8 @@ class Source:
     before: Totals = field(default_factory=Totals)
     after: Totals = field(default_factory=Totals)
     warnings: dict = field(default_factory=dict)
+    filled: dict = field(default_factory=dict)
+    comparisons: dict = field(default_factory=dict)
     committed: bool = False
     ambiguous_amount: bool = False
 
