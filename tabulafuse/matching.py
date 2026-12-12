@@ -2,10 +2,11 @@ from dataclasses import dataclass, field
 from difflib import get_close_matches
 
 from .errors import InputFailure
+from .header_units import analyze_header, conflicting_unit_case
 
 
 def normalize(name):
-    return " ".join(name.lstrip("\ufeff").split()).casefold()
+    return analyze_header(name)[0]
 
 
 @dataclass
@@ -23,13 +24,20 @@ class Column:
 def match(headers, canonical, aliases, cfg, reserved):
     by_key = {normalize(name): name for name in canonical}
     present = {normalize(str(h)) for h in headers if h is not None}
-    occupied = present | {normalize(aliases[k]) for k in present if k in aliases}
+    alias_targets = {key: aliases[key] for key in present.intersection(aliases)
+                     if aliases[key] in canonical and not conflicting_unit_case(key, aliases[key])}
+    occupied = present | {normalize(target) for target in alias_targets.values()}
+
     def separator_key(name):
         return normalize(name.replace("_", " ").replace("-", " "))
 
     candidates = {}
+    fuzzy_keys = {}
     for name in canonical:
         candidates.setdefault(separator_key(name), []).append(name)
+        if cfg.FUZZY_SUGGESTIONS:
+            key, units = analyze_header(name)
+            fuzzy_keys.setdefault(units, []).append(key)
     columns = []
     for pos, raw in enumerate(headers, 1):
         name = str(raw) if raw is not None else ""
@@ -38,8 +46,8 @@ def match(headers, canonical, aliases, cfg, reserved):
             target, method = name, "exact"
         elif key in by_key:
             target, method = by_key[key], "normalized"
-        elif aliases.get(key) in canonical:
-            target, method = aliases[key], "alias"
+        elif key in alias_targets:
+            target, method = alias_targets[key], "alias"
         else:
             target, method = name or f"Column {pos}", "unmatched"
         extra = method == "unmatched" or target in reserved
@@ -53,8 +61,11 @@ def match(headers, canonical, aliases, cfg, reserved):
             else:
                 target, method, extra = options[0], "separator", options[0] in reserved
                 note = "Matched by treating underscores and hyphens as spaces"
+        elif method == "unmatched" and aliases.get(key) in canonical:
+            note = "Alias skipped: conflicting unit symbol case"
         elif method == "unmatched" and cfg.FUZZY_SUGGESTIONS and name:
-            hints = get_close_matches(key, by_key.keys(), n=1, cutoff=cfg.FUZZY_CUTOFF)
+            units = analyze_header(name)[1]
+            hints = get_close_matches(key, fuzzy_keys.get(units, ()), n=1, cutoff=cfg.FUZZY_CUTOFF)
             if hints:
                 note = "Suggestion only: " + by_key[hints[0]]
         col = Column(pos, name, target, method, note, extra)

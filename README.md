@@ -37,9 +37,36 @@ For a reference workbook, set `TEMPLATE_FILE` and the exact group-to-sheet names
 
 ## Header matching priority
 
-Within each sheet, exact canonical headers take priority, followed by normalized matches (case and whitespace), approved aliases, and finally separator matches. A source header containing underscores or hyphens can use the separator fallback when treating those characters as spaces identifies one available canonical field. The mapping report records this method as `separator`.
+Within each sheet, exact canonical headers take priority, followed by normalized matches (label case and whitespace), approved aliases, and finally separator matches. A source header containing underscores or hyphens can use the separator fallback when treating those characters as spaces identifies one available canonical field. The mapping report records this method as `separator`.
 
 For example, `Provider-Name` can populate `Provider Name`. If a sheet contains both `Claim_Paid_Amount` and `CLAIM PAID AMOUNT`, the uppercase header wins as a `normalized` match regardless of column order. The underscore column stays separate with a pink header. If only `Claim_Paid_Amount` is present, it populates `Claim Paid Amount` through the separator fallback.
+
+### Case-sensitive unit symbols
+
+In version 0.2.0, letter case can change in the column label while a recognized unit keeps its capitalization. A template may contain both `Power (mW)` and `Power (MW)`. Each receives its own values.
+
+| Source header | Template header | Result |
+| --- | --- | --- |
+| `POWER (mW)` | `Power (mW)` | Normalized match |
+| `POWER (mW)` | `Power (MW)` | Separate extra column |
+| `Reading_Pa` | `Reading Pa` | Separator match |
+| `Reading_pA` | `Reading Pa` | Separate extra column |
+| `Payload [mB]` | `Payload [MB]` | Separate extra column |
+| `hamwar` | `HAMWAR` | Normalized match |
+
+The detector reads whole tokens, including symbols in parentheses, square brackets and compound expressions such as `mg/L`, `N·m` and `m/s²`. An underscore or hyphen can separate the label from a unit. Letters embedded in a word such as `HAMWAR` are ordinary text. In a label such as `As Of Date`, `as` is a word. Write `Duration (as)` to identify attoseconds explicitly.
+
+| Family | Examples of spellings kept distinct |
+| --- | --- |
+| Power, voltage and current | `mW` / `MW`, `mV` / `MV`, `mA` / `MA` |
+| Pressure, frequency and conductance | `Pa` / `pA`, `mHz` / `MHz`, `ms` / `mS` |
+| Mass, volume and concentration | `mg` / `Mg`, `mL` / `ML`, `mg/L` / `Mg/L` |
+| Data size and rate | `MB` / `mB` / `Mb`, `MiB/s` / `Mib/s` |
+| Energy and charge | `mWh` / `MWh`, `mAh` / `MAh` |
+
+The catalog combines SI prefixes with unit symbols, binary prefixes with data units, and common workbook spellings such as `rpm`, `mmHg`, `NTU` and `kWh`. The micro sign `µ` and Greek small mu `μ` compare alike, as do the typographic forms `Ω` / `Ω` and `K` / `K`. Unlisted abbreviations follow ordinary label matching. [Symbol catalog](tabulafuse/header_units.py) · [NIST SI writing guide](https://www.nist.gov/pml/owm/writing-si-metric-system-units) · [SI prefixes](https://www.nist.gov/pml/owm/metric-si-prefixes) · [IEC binary prefixes](https://webstore.iec.ch/en/publication/87379)
+
+Alias lookup and the separator fallback use the same unit-case rule. If an alias changes the capitalization of a shared unit symbol, **Column Mapping** records the source as an extra unless another valid match exists. Fuzzy suggestions require the same sequence of recognized symbols. Matching preserves the original cell values.
 
 ## Summary switches in main.py
 

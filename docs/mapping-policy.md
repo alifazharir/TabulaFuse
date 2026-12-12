@@ -1,10 +1,10 @@
 # Mapping and transformation policy
 
 1. Match an exact canonical spelling.
-2. Match after removing a leading BOM, folding case and collapsing whitespace. Punctuation remains significant.
-3. Match an explicitly approved alias whose target exists in the active group schema.
+2. Match after removing a leading BOM, folding label case and collapsing whitespace. Recognized unit symbols retain their case. Punctuation remains significant.
+3. Match an explicitly approved alias whose target exists in the active group schema and has compatible unit capitalization.
 4. For a source header containing underscores or hyphens, treat these separators as spaces when comparing with canonical names. A unique target still available after exact, normalized and approved alias matches is recorded as separator. This decision applies per sheet, regardless of header order.
-5. Retain everything else. Fuzzy suggestions appear in the mapping report for review.
+5. Retain everything else. Fuzzy suggestions with the same ordered unit symbols appear in the mapping report for review.
 
 When a source presents two candidates for one target, exact spelling takes precedence, followed by normalized and alias matches. Source order breaks ties. The default preserves remaining candidates under separate pink headers. Strict conflict policy rejects the workbook. Incoming fields named like generated provenance are retained separately.
 
@@ -35,7 +35,7 @@ Run `python main.py` and open **Column Mapping**. A source column named `Luas Pa
 
 ### Measurement references
 
-The bundled spellings are curated from the concepts and units below. Before adding an alias, check what each row measures and how its unit, time period, site and method are recorded. TabulaFuse compares the header text and preserves the cell value. It folds letter case throughout the header, including unit symbols. If your sources distinguish units by case alone (such as mW and MW), give those columns distinct names before compiling.
+The bundled spellings are curated from the concepts and units below. Before adding an alias, check what each row measures and how its unit, time period, site and method are recorded. TabulaFuse compares the header text and preserves the cell value. It preserves case in recognized unit symbols, so a template can contain both `Power (mW)` and `Power (MW)`. [Unit matching rules and examples](../README.md#case-sensitive-unit-symbols)
 
 | Area | What the headers distinguish | References |
 | --- | --- | --- |

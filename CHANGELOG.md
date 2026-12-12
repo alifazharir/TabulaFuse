@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+### Case-sensitive units in column headers
+
+Header matching now preserves the capitalization of recognized unit symbols. Templates and alias tables can distinguish `mW` from `MW`, `Pa` from `pA`, and `MB` from `mB`. The same rule applies to separator matches and extra-column naming. Ordinary label text, including `HAMWAR`, still matches across case. The matcher skips aliases with conflicting symbol case and limits fuzzy suggestions to candidates with the same unit symbols. [Examples and symbol coverage](README.md#case-sensitive-unit-symbols)
+
 ## 0.1.0
 
 ### Agrocomplex, engineering and healthcare aliases
