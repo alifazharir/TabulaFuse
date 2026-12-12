@@ -30,9 +30,9 @@ The input folder must exist. TabulaFuse searches its subfolders and creates a ne
 
 In config.py, each ROUTES entry contains a file pattern, a sheet pattern and a group. For example, put `("monthly/*.xlsx", "Claims", "primary")` before broader rules to send the Claims sheets under monthly to the primary group. The first matching rule wins. Configure routing for each sheet you intend to process.
 
-Canonical column order comes from schemas/<group>.yaml or the configured template. In schemas/aliases.yaml, an entry such as `"Total Bayar": "Claim Paid Amount"` approves a business alias. Case and whitespace variations match automatically. A header such as Claim-Paid-Amount can use the separator fallback when the canonical field is available. With both CLAIM PAID AMOUNT and Claim_Paid_Amount in one sheet, the former supplies the canonical amount and the latter is preserved as an extra.
+Canonical column order comes from `schemas/<group>.yaml` or the configured template. TabulaFuse includes starter aliases in `schemas/aliases.yaml`. You can add or remove entries there to match the headers in your files.
 
-English and Indonesian source headers can map to the same field. For example, `Paid Claim Amount` and `Total Bayar` both map to `Claim Paid Amount`. `Billed Amount` maps to `Bill. Amount`, while `Approved Claim Amount` maps to `Claim Approved`.
+Case and whitespace variations match automatically. A header such as Claim-Paid-Amount can use the separator fallback when the canonical field is available. With both CLAIM PAID AMOUNT and Claim_Paid_Amount in one sheet, the former supplies the canonical amount and the latter is preserved as an extra.
 
 ## 4. Choose the summary sheets
 

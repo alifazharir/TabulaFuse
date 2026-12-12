@@ -28,7 +28,7 @@ The demo generator creates two synthetic files in `data/input` and refuses to re
 | `main.py` | Input and output paths, application entrypoint |
 | `config.py` | Groups, ordered file/sheet globs, skipped sheets, header row, template, colors, date formats, amount checks, conflict policy, logging, temp path, cache budget and sheet size |
 | `schemas/<group>.yaml` | Ordered canonical business fields |
-| `schemas/aliases.yaml` | Approved aliases grouped by finance and insurance claims, education, agriculture, and logistics. [Use sector aliases with a custom schema](docs/mapping-policy.md#using-sector-aliases). |
+| `schemas/aliases.yaml` | Editable Indonesian and English header aliases, grouped by sector. Examples cover claims, education, crops, dairy cattle, aquaculture, forestry, logistics, engineering and healthcare. [Use sector aliases with a custom schema](docs/mapping-policy.md#using-sector-aliases). |
 | `.env` | Optional password candidates |
 
 Routing evaluates the relative input path and worksheet title together, in rule order. Write a specific rule for mixed workbooks or filenames without a group indicator. A group omitted from `GROUPS` is excluded. An unclassified sheet fails its workbook. The default rules look for `Primary` or `Secondary` in the sheet name first, then in the file path. Customize `ROUTES` for your own naming convention. Hidden rows and worksheets participate unless the sheet is excluded.

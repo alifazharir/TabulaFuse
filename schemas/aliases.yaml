@@ -79,3 +79,81 @@ RenewalDate: "End Policy"
 "Gross Weight (kilograms)": "Gross Weight (kg)"
 "Berat Bersih (kg)": "Net Weight (kg)"
 "Net Weight (kilograms)": "Net Weight (kg)"
+
+# Aquaculture - water quality
+# Keep the water sample, unit and measurement method when selecting a target.
+"Oksigen Terlarut (mg/L)": "Dissolved Oxygen (mg/L)"
+"DO (mg/L)": "Dissolved Oxygen (mg/L)"
+"Dissolved Oxygen Concentration (mg/L)": "Dissolved Oxygen (mg/L)"
+"Suhu Air (°C)": "Water Temperature (°C)"
+"Water Temp (°C)": "Water Temperature (°C)"
+"Water Temperature (deg C)": "Water Temperature (°C)"
+"Kekeruhan Air (NTU)": "Water Turbidity (NTU)"
+"Water Turbidity [NTU]": "Water Turbidity (NTU)"
+
+# Dairy cattle - milk production and reproduction
+# Milk yield refers to litres per cow per day. Calving intervals here are in months.
+"Produksi Susu Sapi (L/ekor/hari)": "Milk Yield (L/cow/day)"
+"Milk Production (L/cow/day)": "Milk Yield (L/cow/day)"
+"Milk Yield (litres/cow/day)": "Milk Yield (L/cow/day)"
+"Jarak Beranak Sapi (bulan)": "Cow Calving Interval (months)"
+"Selang Beranak Sapi (bulan)": "Cow Calving Interval (months)"
+"Cattle Calving Interval (months)": "Cow Calving Interval (months)"
+
+# Forestry - tree inventory
+# Total height runs from the base of the tree to its top.
+"Tinggi Total Pohon (m)": "Total Tree Height (m)"
+"Tinggi Pohon Total (m)": "Total Tree Height (m)"
+"Tree Height, Total (m)": "Total Tree Height (m)"
+
+# Engineering - machinery and process measurements
+# Temperature headers identify the measured medium and the unit.
+"Kecepatan Putar (rpm)": "Rotational Speed (rpm)"
+"Rotational speed [rpm]": "Rotational Speed (rpm)"
+"Rotation Speed (rpm)": "Rotational Speed (rpm)"
+"Torsi (Nm)": "Torque (N·m)"
+"Torsi (N·m)": "Torque (N·m)"
+"Torque [Nm]": "Torque (N·m)"
+"Torque (Nm)": "Torque (N·m)"
+"Suhu Udara (K)": "Air Temperature (K)"
+"Air temperature [K]": "Air Temperature (K)"
+"Suhu Proses (K)": "Process Temperature (K)"
+"Process temperature [K]": "Process Temperature (K)"
+
+# Engineering - electrical power
+# Use the quantity and unit printed on the meter export.
+"Daya Aktif (kW)": "Active Power (kW)"
+"Real Power (kW)": "Active Power (kW)"
+"Daya Reaktif (kvar)": "Reactive Power (kvar)"
+"Reactive Power [kvar]": "Reactive Power (kvar)"
+"Daya Semu (kVA)": "Apparent Power (kVA)"
+"Apparent Power [kVA]": "Apparent Power (kVA)"
+
+# Healthcare - vital signs
+# Pressure components, rates and temperatures have separate targets.
+"Tekanan Darah Sistolik (mmHg)": "Systolic Blood Pressure (mmHg)"
+"Systolic BP (mmHg)": "Systolic Blood Pressure (mmHg)"
+"SBP (mmHg)": "Systolic Blood Pressure (mmHg)"
+"Tekanan Darah Diastolik (mmHg)": "Diastolic Blood Pressure (mmHg)"
+"Diastolic BP (mmHg)": "Diastolic Blood Pressure (mmHg)"
+"DBP (mmHg)": "Diastolic Blood Pressure (mmHg)"
+"Denyut Jantung (bpm)": "Heart Rate (bpm)"
+"Frekuensi Denyut Jantung (kali/menit)": "Heart Rate (bpm)"
+"Heart Rate (beats/min)": "Heart Rate (bpm)"
+"HR (bpm)": "Heart Rate (bpm)"
+"Frekuensi Pernapasan (kali/menit)": "Respiratory Rate (breaths/min)"
+"Laju Pernapasan (napas/menit)": "Respiratory Rate (breaths/min)"
+"Respiratory Rate (breaths per minute)": "Respiratory Rate (breaths/min)"
+"Suhu Tubuh (°C)": "Body Temperature (°C)"
+"Body Temp (°C)": "Body Temperature (°C)"
+"Body Temperature (deg C)": "Body Temperature (°C)"
+
+# Healthcare - anthropometry
+# Use the numeric BMI in kilograms per square metre.
+"Indeks Massa Tubuh (kg/m²)": "Body Mass Index (kg/m²)"
+"Indeks Massa Tubuh (kg/m2)": "Body Mass Index (kg/m²)"
+"IMT (kg/m²)": "Body Mass Index (kg/m²)"
+"IMT (kg/m2)": "Body Mass Index (kg/m²)"
+"BMI (kg/m²)": "Body Mass Index (kg/m²)"
+"BMI (kg/m2)": "Body Mass Index (kg/m²)"
+"Body Mass Index (kg/m2)": "Body Mass Index (kg/m²)"
