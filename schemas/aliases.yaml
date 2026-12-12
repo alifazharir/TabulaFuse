@@ -1,5 +1,7 @@
-# Approved mapping proposals from previous workbooks.
-# Verify against actual source templates during Codex build.
+# Source header: canonical field. Each target must exist in the active schema or template.
+# The sector headings are comments. Each source name has one meaning across this file.
+
+# Finance and insurance claims
 PolicyNo: "Policy No"
 MemberNo: "Member No"
 ClaimNo: "Claim No"
@@ -24,7 +26,7 @@ Accepted: "Claim Approved"
 EffectiveDate: "Start Policy"
 RenewalDate: "End Policy"
 
-# English claims and finance headers
+# English variants of claims headers
 "Policy Number": "Policy No"
 "Member Number": "Member No"
 "Claim Number": "Claim No"
@@ -40,3 +42,40 @@ RenewalDate: "End Policy"
 "Paid Claim Amount": "Claim Paid Amount"
 "Policy Start Date": "Start Policy"
 "Policy End Date": "End Policy"
+
+# Education
+# Use school and course codes within the identifier system defined by the source.
+"Nama Siswa": "Student Name"
+"Name of Student": "Student Name"
+"Nama Sekolah": "School Name"
+"Name of School": "School Name"
+"Kode Sekolah": "School Code"
+"SchoolCode": "School Code"
+"Kode Mata Kuliah": "Course Code"
+"CourseCode": "Course Code"
+"Tahun Ajaran": "Academic Year"
+"AcademicYear": "Academic Year"
+
+# Agriculture
+# Keep planted and harvested area separate. Area aliases below specify hectares.
+"Tanggal Tanam": "Planting Date"
+"Date of Planting": "Planting Date"
+"Tanggal Panen": "Harvest Date"
+"Date of Harvest": "Harvest Date"
+"Luas Tanam (ha)": "Planted Area (ha)"
+"Area Planted (ha)": "Planted Area (ha)"
+"Planted Area (hectares)": "Planted Area (ha)"
+"Luas Panen (ha)": "Harvested Area (ha)"
+"Area Harvested (ha)": "Harvested Area (ha)"
+"Harvested Area (hectares)": "Harvested Area (ha)"
+
+# Logistics and warehousing
+# Weight aliases below specify both the weight basis and the unit.
+"Kode Gudang": "Warehouse Code"
+"WarehouseCode": "Warehouse Code"
+"Nama Gudang": "Warehouse Name"
+"Name of Warehouse": "Warehouse Name"
+"Berat Kotor (kg)": "Gross Weight (kg)"
+"Gross Weight (kilograms)": "Gross Weight (kg)"
+"Berat Bersih (kg)": "Net Weight (kg)"
+"Net Weight (kilograms)": "Net Weight (kg)"

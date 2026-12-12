@@ -12,6 +12,27 @@ The extras union uses identical original spelling and equal nonempty observed ty
 
 Canonical fields use navy `#17365D` and white text. Additional fields use pink `#FFC0CB` and dark text. Only headers receive the classification style.
 
+## Using sector aliases
+
+The comments in `schemas/aliases.yaml` mark sections for finance and insurance claims, education, agriculture, and logistics. All entries share one lookup table. For identifiers, confirm the issuing authority and code system across sources before combining records. Choose the canonical fields for your dataset in its schema or template. For example, to compile a batch of agricultural workbooks, create `schemas/agriculture.yaml`:
+
+```yaml
+canonical_columns:
+  - "Planted Area (ha)"
+  - "Harvested Area (ha)"
+```
+
+For a batch where every included sheet belongs to this dataset, use these settings in `config.py`:
+
+```python
+GROUPS = ("agriculture",)
+ROUTES = [("*", "*", "agriculture")]
+TEMPLATE_FILE = None
+CHECK_CLAIM_PAID_TOTAL = False
+```
+
+Run `python main.py` and open **Column Mapping**. A source column named `Luas Panen (ha)` maps to `Harvested Area (ha)` with method `alias`. A column named `Luas Tanam (ha)` maps to `Planted Area (ha)`. A column named `Luas Panen (m²)` remains a separate extra column in this example. Alias matching moves values into columns without converting their units.
+
 ## Values
 
 - A record is a nonempty physical row after the configured header row. Physical row numbers survive in `Baris Sumber`. Repeated IDs, repeated rows, revisions, gaps in the data and hidden records are supported.

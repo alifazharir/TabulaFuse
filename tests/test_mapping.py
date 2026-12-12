@@ -95,3 +95,38 @@ def test_bilingual_financial_aliases(cfg):
         (7, 12, 9), (5, 11, 8)]
     mappings = audit(result, "Column Mapping")
     assert len(mappings) == 6 and all(row["Method"] == "alias" for row in mappings)
+
+
+@pytest.mark.parametrize(
+    "group,target,indonesian,english,other,value,other_value",
+    [
+        ("education", "Student Name", "Nama Siswa", "Name of Student", "Nama Sekolah",
+         "Sample Student", "Sample School"),
+        ("agriculture", "Harvested Area (ha)", "Luas Panen (ha)", "Area Harvested (ha)",
+         "Luas Panen (m²)", 2.5, 25000),
+        ("logistics", "Net Weight (kg)", "Berat Bersih (kg)", "Net Weight (kilograms)",
+         "Berat Kotor (kg)", 4, 5),
+    ],
+)
+def test_sector_aliases_with_custom_template(cfg, tmp_path, group, target, indonesian, english,
+                                            other, value, other_value):
+    cfg.GROUPS = (group,)
+    cfg.ROUTES = [("*", "Records", group)]
+    cfg.CHECK_CLAIM_PAID_TOTAL = False
+    cfg.TEMPLATE_FILE = workbook(tmp_path / "template.xlsx", [target], [], "Fields")
+    cfg.TEMPLATE_SHEETS = {group: "Fields"}
+
+    workbook(cfg.INPUT_DIR / "a.xlsx", [indonesian, other], [[value, other_value]], "Records")
+    workbook(cfg.INPUT_DIR / "b.xlsx", [english], [[value]], "Records")
+    result = run(cfg)
+
+    assert result.status == "ROWS VERIFIED"
+    first, second = output(result, group=group)
+    assert first[target] == second[target] == value
+    assert first[other] == other_value
+    mapping = {r["Source header"]: r for r in audit(result, "Column Mapping")}
+    for header in (indonesian, english):
+        assert mapping[header]["Method"] == "alias"
+        assert mapping[header]["Target header"] == target
+    assert mapping[other]["Method"] == "unmatched"
+    assert mapping[other]["Classification"] == "Extra"
