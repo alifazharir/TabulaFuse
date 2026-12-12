@@ -1,0 +1,14 @@
+# Changelog
+
+## 0.1.0
+
+### English configuration update
+
+The GitHub version now uses English names for four Python settings in `main.py`. The configuration comment and the examples in the Wiki were also translated. The new names are:
+
+| Previous setting | English setting |
+| --- | --- |
+| `is_pemetaan_kolom_added` | `is_column_mapping_added` |
+| `is_keterisian_kolom_added` | `is_column_completeness_added` |
+| `is_perbandingan_kandidat_added` | `is_candidate_comparison_added` |
+| `is_perbandingan_antar_run_added` | `is_run_comparison_added` |
